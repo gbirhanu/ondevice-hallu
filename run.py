@@ -492,10 +492,12 @@ def cmd_pilotgen(args, p):
     """Step 17: each phone-sized model answers every pilot question (pilot/questions.jsonl) from its passage,
     with RAGTruth's question-answering prompt and the same sampling as the new training answers ("generate").
     An answer that stops at the token limit or is empty is written again with another seed, up to --attempts
-    times. Saves <work-dir>/pilot/answers.jsonl and results/pilot_answers.json / .md."""
+    times. The two example questions of the marking page are answered too, but left out of the counts. Saves
+    <work-dir>/pilot/answers.jsonl and results/pilot_answers.json / .md."""
     from odh import distill, pilot
-    questions = pilot.load_questions(args.questions or pilot.QUESTIONS)
-    if not questions:
+    questions = pilot.load_questions(args.questions or pilot.QUESTIONS, statuses=('final', 'example'))
+    final = [q for q in questions if q['status'] == 'final']
+    if not final:
         raise SystemExit(f'No final questions in {args.questions or pilot.QUESTIONS}.')
     gens = args.generators or pilot.GENERATORS
     unknown = [g for g in gens if g not in distill.ANSWER_MODELS]
@@ -544,16 +546,18 @@ def cmd_pilotgen(args, p):
             torch.cuda.empty_cache()
         except Exception:
             pass
-    rows = [r for r in have.values() if r['generator'] in gens]
-    stats = pilot.summary(rows, questions, gens)
-    write_json(os.path.join(p['results'], 'pilot_answers.json'), {'questions': len(questions), 'generators': stats})
+    final_ids = {q['id'] for q in final}
+    rows = [r for r in have.values() if r['generator'] in gens and r['question_id'] in final_ids]
+    stats = pilot.summary(rows, final, gens)
+    write_json(os.path.join(p['results'], 'pilot_answers.json'), {'questions': len(final), 'generators': stats})
     lines = ['| Answering model | Answers | To mark | Unfinished | Written again | Mean words | "Unable to answer" when '
              'the passage answers it fully / in part / not at all |', '|---|---|---|---|---|---|---|']
     for g, st in stats.items():
         ref = ' / '.join(f"{st['refused'][a]} of {st['asked'][a]}" for a in ('yes', 'partly', 'no'))
         lines.append(f"| {g} | {st['answers']} | {st['to_mark']} | {st['unfinished']} | {st['retried']} | "
                      f"{st['mean_words']} | {ref} |")
-    lines.append(f'\n{len(questions)} pilot questions; answers in pilot/answers.jsonl. "To mark": answers that are not '
+    lines.append(f'\n{len(final)} pilot questions (and {len(questions) - len(final)} example questions for the marking page, '
+                 f'not counted); answers in pilot/answers.jsonl. "To mark": answers that are not '
                  f'only the reply "Unable to answer based on given passages." "Unfinished": stopped at '
                  f'{args.max_new_tokens} new tokens even after {args.attempts} attempts.')
     md = '\n'.join(lines)

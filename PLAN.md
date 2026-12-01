@@ -1,7 +1,7 @@
 # Experiment plan: a compact word-level hallucination checker for offline RAG
 
 **Period:** 20 October – 19 November 2026 (one month) · **People:** Gemechu Birhanu, one colleague, Claude (assistant)
-**Last updated:** 28 November 2026
+**Last updated:** 1 December 2026
 
 ## How to use this plan
 
@@ -114,7 +114,7 @@ From the literature review of 20 October 2026 (FastTrack connector, full texts o
 | S2 | Best checker of its size | Our 68M beats TinyLettuce-68M on all three test sets | +6.17 and +0.99, all runs (met on 2 of 3); pilot not built |
 | S3 | Close to the 6× larger teacher | Our 68M reaches ≥ 95% of the teacher's span F1 on RAGTruth and ≥ 100% on PsiloQA | **met**: 95.4%, 100.2% |
 | S4 | Small-model answers are the better source | Small ≥ 7B on PsiloQA in all 3 runs at 17M and in the 68M run, and step 10 or 11 explains why | **not met**: 17M +0.97, one run −0.56; 68M +0.29 (one run) |
-| S5 | Fits on a phone | 8-bit loses ≤ 1 point; file ≤ 150 MB; ≤ 2 s per answer on a mid-range phone (fallback: ≤ 1 s on one laptop CPU core) | **not met on time**: 8-bit loses 0.03 / 0.00 and the file is 73.9 MB, but one laptop core needs 1.66 s per answer (17M: 0.15 s). Added later (exploratory): the 32M meets it, 8-bit loses nothing, 34.6 MB, 0.47 s |
+| S5 | Fits on a phone | 8-bit loses ≤ 1 point; file ≤ 150 MB; ≤ 2 s per answer on a mid-range phone (fallback: ≤ 1 s on one laptop CPU core) | **not met on time**: 8-bit loses 0.03 / 0.00 and the file is 73.9 MB, but one laptop core needs 1.66 s per answer (17M: 0.15 s). Added later (exploratory): the 32M meets it, 8-bit loses nothing, 34.6 MB, 0.47 s. Cutting the 68M's inputs to 1,024 tokens (1.23 s) loses 9.82 points, so it is no way out |
 | S6 | Works on the real target | Annotators agree (word-level κ ≥ 0.6); our 68M beats TinyLettuce-68M and the self-check baseline | self-check baseline measured (3.5–5.4); pilot not built |
 
 S1, S2 and S5 are enough for a solid paper. S3 and S6 make it strong. S4 with steps 10–11 is the new finding.
@@ -347,7 +347,10 @@ choice in `results/lrpick_<student>.json`.
 - **13 November:** variant (a), the `mix` recipe, fails (−21.43 points on RAGTruth) and is closed; variant (c), which
   uses it, is dropped. Only the accuracy of variant (b), inputs cut to 1,024 tokens, is still to be measured: the
   step 14b cell of `plan.ipynb` now runs only that (CPU runtime, about 1.5 hours). Its laptop time is known (1.23 s).
-- [ ] **Who:** Claude wrote the code; Gemechu runs. **Needs:** step 14. **Time:** about 4 hours on a Colab CPU runtime
+- **29 November, done:** variant (b) fails too: 56.02 → 46.20 on all 2,700 RAGTruth test answers (−9.82 [−12.40,
+  −7.27]); the planned 8-bit file at full length lost only 0.03, so the loss comes from the cut passages. Neither
+  shortcut makes the 68M faster without a large loss; the 68M stays at 1.66 s per answer on one core.
+- [x] **Who:** Claude wrote the code; Gemechu runs. **Needs:** step 14. **Time:** about 4 hours on a Colab CPU runtime
   (accuracy) and 1 hour on the laptop (speed).
 - **Why:** on one laptop core the 8-bit 68M needs 1.66 s per answer; the target was 1 s.
 - **Do:** three variants of the 8-bit `kd68m`: (a) the `mix` recipe, which computes in 8 bits in the layers where
@@ -360,7 +363,7 @@ choice in `results/lrpick_<student>.json`.
   the planned 8-bit file.
 - **Output:** `results/kd68m_int8_mix_n2700.json`, `kd68m_int8_mix_psilo.json`, `kd68m_int8_len1024_n2700.json`,
   `kd68m_int8_mix_len1024_n2700.json`; on the laptop `work\results\kd68m_bench_laptop_mix.json`, `..._len1024.json`,
-  `..._mix_len1024.json`. **Done when:** accuracy and speed are known for all three.
+  `..._mix_len1024.json`. **Done when:** accuracy and speed are known for all three (for (c), dropped: not needed).
 
 ### Step 15 — Time and memory on an Android phone (optional)
 - [ ] **Who:** Gemechu with a borrowed mid-range phone; Claude writes the instructions. **Needs:** step 13. **Time:** half a day.
@@ -375,7 +378,12 @@ choice in `results/lrpick_<student>.json`.
   (the slides contain textbook text, so none is copied; CC BY 4.0), 34 questions. Health: 10 excerpts copied word
   for word from CDC pages (public domain), 33 questions. 51 questions are answered fully by their passage, 8 in part
   and 8 not at all; the last two kinds check whether a model makes up an answer. Details: `pilot/README.md`.
-- [x] **Who:** Gemechu and the colleague; Claude helps write questions. **Needs:** nothing. **Time:** 1 day.
+- **1 December:** at the colleague's request, a database part is added (EVALUATION.md, 1 Dec): 17 passages written
+  in plain words from the topics of his ITEC 2071 Fundamentals of Database Systems notes, chapters 1–6 (chapters 2–5
+  of the notes reproduce a textbook and chapter 6 is only an outline, so no text is copied; CC BY 4.0), with 34
+  questions (26 answered fully, 4 in part, 4 not at all), and 2 example questions with passages of their own for the
+  marking page. 101 questions in total. Waiting for the review by both annotators.
+- [ ] **Who:** Gemechu and the colleague; Claude helps write questions. **Needs:** nothing. **Time:** 1 day.
 - **Do:** pick documents whose licence allows sharing: your own lecture notes (for example Computer Architecture),
   since you hold the rights, or open textbooks; plus public health guidelines with an open licence. Write about 50
   questions (25 course, 25 health) that the documents can answer.
@@ -390,7 +398,9 @@ choice in `results/lrpick_<student>.json`.
   only that reply makes no claim: it is not marked and counts as an answer without errors (EVALUATION.md, 28 Nov).
 - **28 November, done:** 268 answers; 179 with content to mark (Qwen2.5-0.5B 1, Qwen2.5-1.5B 63, SmolLM2-1.7B 48,
   Granite 67). Copied into `pilot/answers.jsonl`.
-- [x] **Who:** Claude wrote `run.py pilotgen` and the cell; Gemechu runs. **Needs:** step 16. **Time:** about 20–30 GPU minutes.
+- **1 December:** after the database review, run the step 17 cell again: it writes only the answers to the 36 new
+  questions (144 answers; the 268 earlier ones are kept). Example questions are answered but not counted.
+- [ ] **Who:** Claude wrote `run.py pilotgen` and the cell; Gemechu runs. **Needs:** step 16. **Time:** about 20–30 GPU minutes.
 - **Do:** Qwen2.5-0.5B, Qwen2.5-1.5B and SmolLM2-1.7B answer every question from its passage, with RAGTruth's
   question-answering prompt (one passage instead of three, and RAGTruth's own sentence asking for "Unable to answer
   based on given passages." when the passage does not answer). Sampling as for the new training answers; an answer
@@ -405,14 +415,20 @@ choice in `results/lrpick_<student>.json`.
   are saved in the page's database (one document each; only the owner reads both); the page hides which model wrote
   an answer and groups answers by question. The owner shares the page with the colleague as an Editor. Practice
   round: the 10 answers in `pilot/marking_key.json`; then tell Claude "practice done".
+- **1 December:** at the colleague's request the page will show, in this order: 2 worked examples (database answers
+  marked by Claude, with the reason for each mark; never scored), the practice round, then the actual round. The 10
+  practice answers and the marks already made stay; 2 database answers are added to the practice round.
+  Marking sample (EVALUATION.md, 1 Dec): at most 2 answers per question are marked, about 200 in all (133 for the 67
+  first questions), chosen by a fixed rule in `odh/pilot.py`.
 - [ ] **Who:** Claude drafts the guide and builds a simple marking page; both annotators practise. **Needs:** step 17. **Time:** half a day.
 - **Do:** the guide says what counts as unsupported and how to mark the shortest span, with RAGTruth's four error
   types. Both people mark the same 10 answers, compare, and fix the guide.
 - **Output:** `pilot/GUIDE.md` and the marking page. **Done when:** the practice round is discussed and the guide revised.
 
 ### Step 19 — Mark the answers and measure agreement
-- [ ] **Who:** Gemechu and the colleague, separately (about 1.5 days each); Claude computes agreement. **Needs:** step 18.
-- **Do:** each person marks every answer that is not only the "Unable to answer" reply (179) alone. Claude computes word-level Cohen's κ and span F1 between the two.
+- [ ] **Who:** Gemechu and the colleague, separately (about 1.6 days each); Claude computes agreement. **Needs:** step 18.
+- **Do:** each person marks, alone, the answers in the marking sample: at most 2 answers with content per question,
+  about 200 (EVALUATION.md, 1 Dec). Claude computes word-level Cohen's κ and span F1 between the two.
   If κ < 0.6, discuss the disagreements and revise. Then agree one final marking per answer.
 - **Output:** `pilot/labels_a.jsonl`, `pilot/labels_b.jsonl`, `pilot/gold.jsonl`, `results/pilot_agreement.md`.
 - **Done when:** the gold labels exist and the agreement is written down.
@@ -420,7 +436,7 @@ choice in `results/lrpick_<student>.json`.
 ### Step 20 — Score every checker on the pilot set
 - [ ] **Who:** Claude writes the cell; Gemechu runs. **Needs:** step 19. **Time:** 10 GPU minutes.
 - **Do:** score the teacher, LettuceDetect-base, TinyLettuce 17M/68M, our 17M/68M (all seeds) and the self-check
-  baseline from step 12.
+  baseline from step 12; overall and separately for security, database and health questions.
 - **Output:** `results/pilot.md`. **Done when:** S6 can be checked.
 
 ## Phase F — Write and release (weeks 3–4)
@@ -502,3 +518,6 @@ More new answers and each small model alone; made-up errors added at 17M; a seco
 | 28 Nov | 17 | First run, 201 answers: answers with content (not only "Unable to answer based on given passages."): Qwen2.5-0.5B 1 of 67, Qwen2.5-1.5B 63, SmolLM2-1.7B 48. Qwen2.5-0.5B also gave this reply to RAGTruth's question prompts when writing its new training answers (64 of 64 in one chunk), so part of its share of the 6,719 new training answers is such replies. Granite-3.3-2B-Instruct added; such bare replies are not marked | `work/pilot/answers.jsonl`, `results/pilot_answers.md` |
 | 28 Nov | 17 | Granite-3.3-2B-Instruct added (float32 on the T4): 67 answers, all with content (mean 83 words). 268 answers in total, 179 to mark | `pilot/answers.jsonl`, `results/pilot_answers.md` |
 | 28 Nov | 18 | `pilot/GUIDE.md`; marking page published (artifact "Pilot answer marking", data in `pilot/marker/`, marks in the page's database); 10 practice answers and 6 guide-example answers listed in `pilot/marking_key.json`; page logic checked in a simulated browser (23 checks) | `pilot/` |
+| 29 Nov | 14b | Variant (b), 8-bit `kd68m` with inputs cut to 1,024 tokens (passages shortened, answer kept): 56.02 → 46.20 on all 2,700 RAGTruth test answers (−9.82 [−12.40, −7.27]), 1 h 40 min on a Colab CPU. Fails the 1-point limit; both shortcuts closed, step 14b done | `results/kd68m_int8_len1024_n2700.json` |
+| 1 Dec | 16 | Database part added at the colleague's request: 17 passages (`pilot/documents/database/d01`–`d17`) written from the topics of his database course notes, 34 questions; 2 example questions (`x01`, `x02`) for the marking page. 101 scored questions. Checked: no run of 7 or more words is shared with the notes. Code: example questions are answered by `pilotgen` but not counted; tests updated | `pilot/questions.jsonl`, `pilot/documents/database/`, `odh/pilot.py`, `run.py`, `tests/test_pilot.py` |
+| 1 Dec | 18, 19 | Marking sample agreed (option B): all 101 questions kept, at most 2 answers per question marked (about 200 instead of about 270; about 1.6 days each). Fixed rule `pilot.marking_sample` / `practice_extra`, with a test; 133 answers for the 67 first questions | `odh/pilot.py`, `tests/test_pilot.py`, EVALUATION.md |

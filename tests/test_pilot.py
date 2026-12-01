@@ -18,11 +18,15 @@ from odh import distill, pilot  # noqa: E402
 class PilotFile(unittest.TestCase):
     def test_the_questions_are_final_and_complete(self):
         qs = pilot.load_questions()
-        self.assertEqual(len(qs), 67)
-        self.assertEqual(len({q['id'] for q in qs}), 67)
+        examples = pilot.load_questions(statuses=('example',))
+        self.assertEqual(len(qs), 101)
         self.assertEqual(sum(q['domain'] == 'course' for q in qs), 34)
         self.assertEqual(sum(q['domain'] == 'health' for q in qs), 33)
-        for q in qs:
+        self.assertEqual(sum(q['domain'] == 'database' for q in qs), 34)
+        self.assertEqual([q['id'] for q in examples], ['x01-q1', 'x02-q1'])
+        self.assertEqual(len({q['id'] for q in qs + examples}), 103)
+        self.assertFalse({q['doc_id'] for q in examples} & {q['doc_id'] for q in qs})   # examples have their own passages
+        for q in qs + examples:
             self.assertIn(q['answerable'], ('yes', 'partly', 'no'))
             self.assertTrue(q['question'].endswith('?'), q['id'])
             self.assertGreater(len(q['passage'].split()), 200, q['id'])
@@ -45,6 +49,27 @@ class PilotFile(unittest.TestCase):
         self.assertEqual([a['m'] for a in data['answers']], list(key['key']))
         for a in data['answers']:
             self.assertEqual(a['text'], answers[key['key'][a['m']]]['answer'])
+
+    def test_the_marking_sample_keeps_two_answers_per_question_and_the_practice(self):
+        answers = pilot.load_answers(ROOT / 'pilot' / 'answers.jsonl')
+        key = json.loads((ROOT / 'pilot' / 'marking_key.json').read_text(encoding='utf-8'))
+        practice = [key['key'][m] for m in key['practice']]
+        qs = pilot.load_questions()
+        sample = pilot.marking_sample(answers, qs, keep=practice)
+        self.assertEqual(len(sample), 133)                       # the 67 first questions: 46 x 2 + 20 x 2 + 1
+        self.assertTrue(set(practice) <= set(sample))
+        per_q = {}
+        for a in sample:
+            self.assertFalse(pilot.is_bare_refusal(answers[a]['answer']))
+            per_q[answers[a]['question_id']] = per_q.get(answers[a]['question_id'], 0) + 1
+        self.assertLessEqual(max(per_q.values()), 2)
+        shuffled = dict(reversed(list(answers.items())))         # the order of the file does not matter
+        self.assertEqual(pilot.marking_sample(shuffled, qs, keep=practice), sample)
+        fake = {'d01-q1/g': {'question_id': 'd01-q1', 'answer': 'x'}, 'd01-q2/g': {'question_id': 'd01-q2', 'answer': 'y'},
+                'd02-q1/g': {'question_id': 'd02-q1', 'answer': 'z'}}
+        extra = pilot.practice_extra(list(fake), fake, qs)
+        self.assertEqual(len(extra), 2)
+        self.assertEqual(len({fake[a]['question_id'] for a in extra}), 2)
 
     def test_the_prompt_follows_ragtruth(self):
         text = pilot.prompt_of('What is X?', 'X is a letter.')
@@ -88,7 +113,7 @@ class PilotAnswers(unittest.TestCase):
                 mock.patch.object(distill, 'generate', fake_generate), mock.patch.object(run, 'device', lambda: 'cpu'):
             run.cmd_pilotgen(self.args, self.p)
             rows = list(pilot.load_answers(Path(self.p['pilot']) / 'answers.jsonl').values())
-            self.assertEqual(len(rows), 67 * 2)
+            self.assertEqual(len(rows), 103 * 2)                                         # 101 questions + 2 examples
             self.assertEqual(loads, [('Qwen/Qwen2.5-0.5B-Instruct', False), ('HuggingFaceTB/SmolLM2-1.7B-Instruct', False)])
             bomb = [r for r in rows if r['question_id'] == 'c03-q2']
             self.assertTrue(all(r['finished'] and r['attempts'] == 2 for r in bomb))     # written again
@@ -99,9 +124,9 @@ class PilotAnswers(unittest.TestCase):
         stats = json.loads((Path(self.p['results']) / 'pilot_answers.json').read_text())['generators']
         self.assertEqual(stats['qwen2.5-0.5b']['refused']['no'], 1)                       # the antivirus question
         self.assertEqual(stats['qwen2.5-0.5b']['retried'], 1)
-        self.assertEqual(stats['qwen2.5-0.5b']['asked'], {'yes': 51, 'partly': 8, 'no': 8})
-        self.assertEqual(stats['qwen2.5-0.5b']['to_mark'], 66)                           # all but the bare refusal
-        self.assertIn('| qwen2.5-0.5b | 67 | 66 |', (Path(self.p['results']) / 'pilot_answers.md').read_text())
+        self.assertEqual(stats['qwen2.5-0.5b']['asked'], {'yes': 77, 'partly': 12, 'no': 12})  # examples not counted
+        self.assertEqual(stats['qwen2.5-0.5b']['to_mark'], 100)                          # all but the bare refusal
+        self.assertIn('| qwen2.5-0.5b | 101 | 100 |', (Path(self.p['results']) / 'pilot_answers.md').read_text())
 
     def test_granite_is_a_default_answer_writer_and_loads_in_full_precision(self):
         self.args.generators = None
@@ -112,7 +137,7 @@ class PilotAnswers(unittest.TestCase):
             run.cmd_pilotgen(self.args, self.p)
         self.assertEqual([g for g, _ in loads][-1], 'ibm-granite/granite-3.3-2b-instruct')
         self.assertEqual(dict(loads)['ibm-granite/granite-3.3-2b-instruct'], True)
-        self.assertEqual(len(pilot.load_answers(Path(self.p['pilot']) / 'answers.jsonl')), 67 * 4)
+        self.assertEqual(len(pilot.load_answers(Path(self.p['pilot']) / 'answers.jsonl')), 103 * 4)
 
     def test_an_unknown_model_is_refused(self):
         self.args.generators = ['no-such-model']

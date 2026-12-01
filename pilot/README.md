@@ -1,16 +1,18 @@
 # Pilot test set (steps 16-20 of PLAN.md)
 
-A small test set from the real use: questions over course notes and health guidelines, answered by phone-sized
-models (step 17) and marked word by word by two people (steps 18-19). It is a test set only: nothing is ever
+A small test set from the real use: questions over course notes (computer security and databases) and health
+guidelines, answered by phone-sized models (step 17) and marked word by word by two people (steps 18-19). It is a test set only: nothing is ever
 trained on it (rule R6).
 
 ## Files
-- `documents/course/c01.md` ... `c16.md`: 16 course passages, one topic each.
+- `documents/course/c01.md` ... `c16.md`: 16 computer security course passages, one topic each.
 - `documents/health/h01.md` ... `h10.md`: 10 health passages, one topic each.
-- `questions.jsonl`: one question per line, with its passage. Fields: `id`, `domain` (course or health), `doc_id`,
-  `topic`, `question`, `answerable` (yes, partly or no: whether the passage answers it), `question_type`,
-  `reference_answer` (a short answer taken from the passage, for the annotators), `status`, `source`, `licence`,
-  `passage`.
+- `documents/database/d01.md` ... `d17.md`: 17 database course passages, one topic each (added 1 December 2026);
+  `x01.md` and `x02.md`: the passages of the two worked examples on the marking page.
+- `questions.jsonl`: one question per line, with its passage. Fields: `id`, `domain` (course = computer security,
+  database or health), `doc_id`, `topic`, `question`, `answerable` (yes, partly or no: whether the passage answers it), `question_type`,
+  `reference_answer` (a short answer taken from the passage, for the annotators), `status` (final = scored; example =
+  one of the two worked examples on the marking page, never scored), `source`, `licence`, `passage`.
 - `answers.jsonl` (step 17): 268 answers, from Qwen2.5-0.5B, Qwen2.5-1.5B, SmolLM2-1.7B and Granite-3.3-2B-Instruct
   (67 each), with the prompt each model was given.
 - `GUIDE.md` (step 18): the marking guide.
@@ -23,6 +25,10 @@ trained on it (rule R6).
 - Course passages: written for this project, in plain words, from the topics of the CoSc4035 Computer Security
   course slides (Jimma University), chapters 1-7. No slide text is copied, because the slides contain text from
   textbooks and other courses. Licence: CC BY 4.0.
+- Database passages: written for this project, in plain words, from the topics of the ITEC 2071 Fundamentals of
+  Database Systems lecture notes of the second annotator, chapters 1-6. No text of the notes is copied: chapters 2-5
+  of the notes reproduce a textbook, and chapter 6 gives only an outline, so its passage follows the standard
+  definitions. No run of 7 or more words is shared with the notes. Licence: CC BY 4.0.
 - Health passages: excerpts copied word for word from pages of the US Centers for Disease Control and Prevention
   (CDC), accessed on 2026-11-28. CDC website material is in the public domain unless noted otherwise; the
   material is available on the CDC website at no charge, and its use here does not imply endorsement by CDC.
@@ -40,8 +46,11 @@ trained on it (rule R6).
   - `h10` Typhoid fever and paratyphoid fever: [About Typhoid Fever and Paratyphoid Fever](https://www.cdc.gov/typhoid-fever/about/index.html), page dated 2024-04-25
 
 ## Questions
-67 questions, all kept after the review by Gemechu Birhanu and the colleague on 28 November 2026:
-- Course: 34 questions over 16 passages (28 answered fully by the passage, 3 in part, 3 not at all).
+The first 67 questions were all kept after the review by Gemechu Birhanu and the colleague on 28 November 2026:
+- Course (computer security): 34 questions over 16 passages (28 answered fully by the passage, 3 in part, 3 not at all).
 - Health: 33 questions over 10 passages (23 fully, 5 in part, 5 not at all).
-Questions that the passage answers only in part or not at all check whether a model makes up an answer. The set
-was fixed before any model answered it.
+- Database (added 1 December 2026, at the second annotator's request): 34 questions over 17 passages (26 fully, 4 in
+  part, 4 not at all), and 2 example questions (`x01-q1`, `x02-q1`) that are never scored.
+101 scored questions in total. The annotators mark at most 2 answers per question (about 200; rule in
+EVALUATION.md, 1 December 2026); the other answers stay in `answers.jsonl`. Questions that the passage answers only in part or not at all check whether a model
+makes up an answer. Each part was fixed before any model answered it.
