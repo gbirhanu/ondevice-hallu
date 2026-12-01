@@ -50,7 +50,8 @@ The first 67 questions were all kept after the review by Gemechu Birhanu and the
 - Course (computer security): 34 questions over 16 passages (28 answered fully by the passage, 3 in part, 3 not at all).
 - Health: 33 questions over 10 passages (23 fully, 5 in part, 5 not at all).
 - Database (added 1 December 2026, at the second annotator's request): 34 questions over 17 passages (26 fully, 4 in
-  part, 4 not at all), and 2 example questions (`x01-q1`, `x02-q1`) that are never scored.
+  part, 4 not at all), and 2 example questions (`x01-q1`, `x02-q1`) that are never scored; all kept after the review
+  by both annotators on 1 December 2026.
 101 scored questions in total. The annotators mark at most 2 answers per question (about 200; rule in
 EVALUATION.md, 1 December 2026); the other answers stay in `answers.jsonl`. Questions that the passage answers only in part or not at all check whether a model
 makes up an answer. Each part was fixed before any model answered it.

@@ -382,8 +382,8 @@ choice in `results/lrpick_<student>.json`.
   in plain words from the topics of his ITEC 2071 Fundamentals of Database Systems notes, chapters 1–6 (chapters 2–5
   of the notes reproduce a textbook and chapter 6 is only an outline, so no text is copied; CC BY 4.0), with 34
   questions (26 answered fully, 4 in part, 4 not at all), and 2 example questions with passages of their own for the
-  marking page. 101 questions in total. Waiting for the review by both annotators.
-- [ ] **Who:** Gemechu and the colleague; Claude helps write questions. **Needs:** nothing. **Time:** 1 day.
+  marking page. 101 questions in total. Reviewed by both annotators on 1 December: all kept as written.
+- [x] **Who:** Gemechu and the colleague; Claude helps write questions. **Needs:** nothing. **Time:** 1 day.
 - **Do:** pick documents whose licence allows sharing: your own lecture notes (for example Computer Architecture),
   since you hold the rights, or open textbooks; plus public health guidelines with an open licence. Write about 50
   questions (25 course, 25 health) that the documents can answer.
@@ -521,3 +521,4 @@ More new answers and each small model alone; made-up errors added at 17M; a seco
 | 29 Nov | 14b | Variant (b), 8-bit `kd68m` with inputs cut to 1,024 tokens (passages shortened, answer kept): 56.02 → 46.20 on all 2,700 RAGTruth test answers (−9.82 [−12.40, −7.27]), 1 h 40 min on a Colab CPU. Fails the 1-point limit; both shortcuts closed, step 14b done | `results/kd68m_int8_len1024_n2700.json` |
 | 1 Dec | 16 | Database part added at the colleague's request: 17 passages (`pilot/documents/database/d01`–`d17`) written from the topics of his database course notes, 34 questions; 2 example questions (`x01`, `x02`) for the marking page. 101 scored questions. Checked: no run of 7 or more words is shared with the notes. Code: example questions are answered by `pilotgen` but not counted; tests updated | `pilot/questions.jsonl`, `pilot/documents/database/`, `odh/pilot.py`, `run.py`, `tests/test_pilot.py` |
 | 1 Dec | 18, 19 | Marking sample agreed (option B): all 101 questions kept, at most 2 answers per question marked (about 200 instead of about 270; about 1.6 days each). Fixed rule `pilot.marking_sample` / `practice_extra`, with a test; 133 answers for the 67 first questions | `odh/pilot.py`, `tests/test_pilot.py`, EVALUATION.md |
+| 1 Dec | 16 | Database part reviewed by both annotators: all 17 passages and 36 questions kept as written. Step 16 done again; next, the step 17 cell for the 36 new questions | `pilot/questions.jsonl` |
