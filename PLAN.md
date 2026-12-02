@@ -400,7 +400,10 @@ choice in `results/lrpick_<student>.json`.
   Granite 67). Copied into `pilot/answers.jsonl`.
 - **1 December:** after the database review, run the step 17 cell again: it writes only the answers to the 36 new
   questions (144 answers; the 268 earlier ones are kept). Example questions are answered but not counted.
-- [ ] **Who:** Claude wrote `run.py pilotgen` and the cell; Gemechu runs. **Needs:** step 16. **Time:** about 20–30 GPU minutes.
+- **2 December, done:** 412 answers (101 questions and 2 examples, 4 models; the 268 earlier answers unchanged). To
+  the 101 scored questions: 271 answers with content (Qwen2.5-0.5B 1, Qwen2.5-1.5B 94, SmolLM2-1.7B 75, Granite 101)
+  and 133 bare refusals. Copied into `pilot/answers.jsonl`.
+- [x] **Who:** Claude wrote `run.py pilotgen` and the cell; Gemechu runs. **Needs:** step 16. **Time:** about 20–30 GPU minutes.
 - **Do:** Qwen2.5-0.5B, Qwen2.5-1.5B and SmolLM2-1.7B answer every question from its passage, with RAGTruth's
   question-answering prompt (one passage instead of three, and RAGTruth's own sentence asking for "Unable to answer
   based on given passages." when the passage does not answer). Sampling as for the new training answers; an answer
@@ -420,6 +423,12 @@ choice in `results/lrpick_<student>.json`.
   practice answers and the marks already made stay; 2 database answers are added to the practice round.
   Marking sample (EVALUATION.md, 1 Dec): at most 2 answers per question are marked, about 200 in all (133 for the 67
   first questions), chosen by a fixed rule in `odh/pilot.py`.
+- **2 December:** page rebuilt with three parts: 1 · worked examples (`x01-q1` Granite, 2 marks; `x02-q1`
+  Qwen2.5-1.5B, 3 marks; together all four types, each mark and 6 parts not marked with a reason), 2 · practice round
+  (12 answers: the 10 of 28 November and the database answers `m180`, `m189`), 3 · actual round: the marking sample,
+  201 answers (security 68, database 68, health 65; 100 questions with 2 answers, 1 with 1). Marking ids m001–m179
+  keep their answers, so the marks already made stay; database answers have m180–m247. The guide example `m166` is
+  not in the sample. `GUIDE.md` updated (rounds, two answers per question).
 - [ ] **Who:** Claude drafts the guide and builds a simple marking page; both annotators practise. **Needs:** step 17. **Time:** half a day.
 - **Do:** the guide says what counts as unsupported and how to mark the shortest span, with RAGTruth's four error
   types. Both people mark the same 10 answers, compare, and fix the guide.
@@ -522,3 +531,5 @@ More new answers and each small model alone; made-up errors added at 17M; a seco
 | 1 Dec | 16 | Database part added at the colleague's request: 17 passages (`pilot/documents/database/d01`–`d17`) written from the topics of his database course notes, 34 questions; 2 example questions (`x01`, `x02`) for the marking page. 101 scored questions. Checked: no run of 7 or more words is shared with the notes. Code: example questions are answered by `pilotgen` but not counted; tests updated | `pilot/questions.jsonl`, `pilot/documents/database/`, `odh/pilot.py`, `run.py`, `tests/test_pilot.py` |
 | 1 Dec | 18, 19 | Marking sample agreed (option B): all 101 questions kept, at most 2 answers per question marked (about 200 instead of about 270; about 1.6 days each). Fixed rule `pilot.marking_sample` / `practice_extra`, with a test; 133 answers for the 67 first questions | `odh/pilot.py`, `tests/test_pilot.py`, EVALUATION.md |
 | 1 Dec | 16 | Database part reviewed by both annotators: all 17 passages and 36 questions kept as written. Step 16 done again; next, the step 17 cell for the 36 new questions | `pilot/questions.jsonl` |
+| 2 Dec | 17 | Step 17 cell run again: 144 answers to the 36 new questions; 412 in all, the 268 earlier ones unchanged. 271 answers with content to the 101 scored questions, 133 bare refusals | `pilot/answers.jsonl`, `results/pilot_answers.md` |
+| 2 Dec | 18 | Marking key and page rebuilt: 2 worked examples marked by Claude with reasons, practice round of 12, actual round of 201 (marking sample); earlier ids and marks kept; page checked in a headless browser (17 checks); guide updated; tests for the sample and the examples | `pilot/marking_key.json`, `pilot/marker/`, `pilot/GUIDE.md`, `tests/test_pilot.py` |

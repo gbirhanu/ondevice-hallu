@@ -13,11 +13,12 @@ trained on it (rule R6).
   database or health), `doc_id`, `topic`, `question`, `answerable` (yes, partly or no: whether the passage answers it), `question_type`,
   `reference_answer` (a short answer taken from the passage, for the annotators), `status` (final = scored; example =
   one of the two worked examples on the marking page, never scored), `source`, `licence`, `passage`.
-- `answers.jsonl` (step 17): 268 answers, from Qwen2.5-0.5B, Qwen2.5-1.5B, SmolLM2-1.7B and Granite-3.3-2B-Instruct
-  (67 each), with the prompt each model was given.
+- `answers.jsonl` (step 17): 412 answers, from Qwen2.5-0.5B, Qwen2.5-1.5B, SmolLM2-1.7B and Granite-3.3-2B-Instruct
+  (103 each: the 101 questions and the 2 examples), with the prompt each model was given.
 - `GUIDE.md` (step 18): the marking guide.
-- `marking_key.json`: the 179 answers that are marked (all but the bare "Unable to answer based on given passages."
-  replies) under opaque ids m001-m179, the 10 practice answers and the guide's example answers.
+- `marking_key.json`: the 201 answers that are marked (the marking sample: at most 2 answers with content per
+  question; bare "Unable to answer based on given passages." replies are never marked) under opaque ids, the 12
+  practice answers, the guide's example answers, and the 2 worked examples with Claude's marks and reasons.
 - `marker/`: the marking page (published as a claude.ai artifact; each annotator's marks are kept in its database) and
   its data, without model names.
 

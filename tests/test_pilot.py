@@ -34,29 +34,61 @@ class PilotFile(unittest.TestCase):
             doc = ROOT / 'pilot' / 'documents' / q['domain'] / f"{q['doc_id']}.md"
             self.assertIn(' '.join(q['passage'].split()), ' '.join(doc.read_text(encoding='utf-8').split()), q['id'])
 
-    def test_the_marking_set_is_every_answer_with_content_and_hides_the_models(self):
+    def test_the_marking_set_is_the_marking_sample_and_hides_the_models(self):
         answers = pilot.load_answers(ROOT / 'pilot' / 'answers.jsonl')
         key = json.loads((ROOT / 'pilot' / 'marking_key.json').read_text(encoding='utf-8'))
-        with_content = {k for k, r in answers.items() if not pilot.is_bare_refusal(r['answer'])}
-        self.assertEqual(len(answers), 67 * 4)
-        self.assertEqual(set(key['key'].values()), with_content)
-        self.assertEqual(len(key['practice']), 10)
+        qs = pilot.load_questions()
+        self.assertEqual(len(answers), 103 * 4)                  # 101 questions + 2 examples, 4 models
+        first = [m for m in key['practice'] if m not in key['practice_extra']]
+        sample = pilot.marking_sample(answers, qs, keep=[key['key'][m] for m in first])
+        self.assertEqual(set(key['key'].values()), set(sample))
+        self.assertEqual(len(key['key']), 201)
+        self.assertEqual([key['key'][m] for m in key['practice_extra']], pilot.practice_extra(sample, answers, qs))
+        self.assertEqual(len(key['practice']), 12)
         self.assertTrue(set(key['practice']) | set(key['guide_examples']) <= set(key['key']))
+        old = {'m020': 'c03-q3', 'm028': 'c05-q1', 'm032': 'c06-q1', 'm178': 'h10-q3'}   # marks made before 2 Dec stay valid
+        for m, q in old.items():
+            self.assertEqual(answers[key['key'][m]]['question_id'], q)
         page = (ROOT / 'pilot' / 'marker' / 'data.json').read_text(encoding='utf-8')
         for name in ('qwen', 'smollm', 'granite'):
             self.assertNotIn(name, page.lower())
         data = json.loads(page)
         self.assertEqual([a['m'] for a in data['answers']], list(key['key']))
+        self.assertEqual([a['m'] for a in data['answers'] if a['practice']], sorted(key['practice'], key=list(key['key']).index))
         for a in data['answers']:
             self.assertEqual(a['text'], answers[key['key'][a['m']]]['answer'])
+            self.assertIn(a['q'], data['questions'])
+            self.assertIn(data['questions'][a['q']]['doc'], data['passages'])
+
+    def test_the_worked_examples_are_marked_with_reasons_and_never_scored(self):
+        answers = pilot.load_answers(ROOT / 'pilot' / 'answers.jsonl')
+        key = json.loads((ROOT / 'pilot' / 'marking_key.json').read_text(encoding='utf-8'))
+        data = json.loads((ROOT / 'pilot' / 'marker' / 'data.json').read_text(encoding='utf-8'))
+        examples = {q['id'] for q in pilot.load_questions(statuses=('example',))}
+        self.assertEqual([answers[e['answer']]['question_id'] for e in key['examples']], ['x01-q1', 'x02-q1'])
+        self.assertFalse({answers[a]['question_id'] for a in key['key'].values()} & examples)
+        types = set()
+        for e, shown in zip(key['examples'], data['examples']):
+            text = answers[e['answer']]['answer']
+            self.assertEqual(shown['text'], text)
+            self.assertEqual((shown['marks'], shown['kept']), (e['marks'], e['kept']))
+            spans = sorted(e['marks'] + e['kept'])
+            self.assertTrue(all(a[1] <= b[0] for a, b in zip(spans, spans[1:])))     # no overlaps
+            for s, t, *rest in spans:
+                self.assertTrue(0 <= s < t <= len(text) and text[s:t] == text[s:t].strip())
+                self.assertGreater(len(rest[-1]), 30)                                 # every part has a reason
+            types |= {m[2] for m in e['marks']}
+        self.assertEqual(types, {'EC', 'SC', 'EB', 'SB'})
 
     def test_the_marking_sample_keeps_two_answers_per_question_and_the_practice(self):
         answers = pilot.load_answers(ROOT / 'pilot' / 'answers.jsonl')
         key = json.loads((ROOT / 'pilot' / 'marking_key.json').read_text(encoding='utf-8'))
-        practice = [key['key'][m] for m in key['practice']]
+        practice = [key['key'][m] for m in key['practice'] if m not in key['practice_extra']]
         qs = pilot.load_questions()
         sample = pilot.marking_sample(answers, qs, keep=practice)
-        self.assertEqual(len(sample), 133)                       # the 67 first questions: 46 x 2 + 20 x 2 + 1
+        self.assertEqual(len(sample), 201)                       # 100 questions x 2 + 1 (c-, h- and d- questions)
+        first67 = [q for q in qs if q['domain'] != 'database']
+        self.assertEqual(len(pilot.marking_sample(answers, first67, keep=practice)), 133)
         self.assertTrue(set(practice) <= set(sample))
         per_q = {}
         for a in sample:

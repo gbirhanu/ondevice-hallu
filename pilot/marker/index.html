@@ -72,6 +72,12 @@ button.primary:disabled{opacity:.6}
 .chiplegend i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px;margin-right:4px;background:var(--paper)}
 .chiplegend i.s1{border:1px dashed var(--tl)}.chiplegend i.s2{background:color-mix(in srgb,var(--ok) 22%,var(--paper))}.chiplegend i.s3{background:color-mix(in srgb,var(--cl) 18%,var(--paper))}
 .readonly{font-size:13px;color:var(--soft);margin:0 0 10px}
+.keep{text-decoration:underline dotted var(--soft);text-decoration-thickness:2px;text-underline-offset:4px}
+#ans sup{font-size:11px;font-weight:800;color:var(--ink);margin-left:1px}
+.exbox{background:color-mix(in srgb,var(--ok) 9%,var(--paper));border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:15px}
+.reasons{margin:6px 0 10px;padding-left:24px}.reasons li{margin:8px 0}.reasons q{font-weight:600}
+.reasons .tag{display:inline-block;font-size:13px;font-weight:600;padding:0 6px;border-radius:3px;margin-right:4px}
+.examples-only{display:none}body.ex .examples-only{display:block}body.ex .marking-only{display:none}body.ex #ans{cursor:default}
 .warn{background:color-mix(in srgb,var(--cl) 12%,var(--paper));border:1px solid var(--cl);border-radius:8px;padding:8px 12px;margin-top:10px;font-size:14px}
 table{border-collapse:collapse;font-size:14px;width:100%}td{border-top:1px solid var(--line);padding:6px 6px 6px 0;vertical-align:top}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.passage{position:static;max-height:none;order:2}.work{order:1}}
@@ -83,19 +89,21 @@ table{border-collapse:collapse;font-size:14px;width:100%}td{border-top:1px solid
   <h1>Pilot answer marking</h1>
   <div class="meta"><span id="who">Loading…</span><span id="save" aria-live="polite"></span><span id="count"></span></div>
   <div class="row">
-    <button id="vPractice" aria-pressed="true">Practice round (10 answers)</button>
-    <button id="vAll" aria-pressed="false">Full round (all 179 answers)</button>
+    <button id="vEx" aria-pressed="false">1 · Worked examples (2)</button>
+    <button id="vPractice" aria-pressed="true">2 · Practice round (12 answers)</button>
+    <button id="vAll" aria-pressed="false">3 · Actual round (all 201 answers)</button>
     <div class="bar" aria-hidden="true"><i id="prog" style="width:0"></i></div>
     <button id="exportDl" disabled title="Nothing to download yet: mark at least one answer">Download my marks</button>
     <button id="exportCp" disabled title="Nothing to copy yet: mark at least one answer">Copy my marks</button>
   </div>
-  <p class="note" style="margin:8px 0 0">Do the practice round first. Start the full round only after you have discussed the practice round.</p>
+  <p class="note" style="margin:8px 0 0">Read the 2 worked examples first, then do the practice round. Start the actual round only after you have discussed the practice round.</p>
   <div id="warn"></div>
 </header>
 <main>
   <section class="card work" aria-label="Answer to mark">
     <p class="flash" id="flash" aria-live="polite"></p>
-    <details class="how" id="howBox" open>
+    <div class="exbox examples-only"><b>Worked example, to read only.</b> Claude marked this answer to show how the guide works. It is not part of your marking and is never scored. Coloured words are marks (the number points to the reason below); words with a dotted line were checked and are <b>not</b> marked.</div>
+    <details class="how marking-only" id="howBox" open>
       <summary>How to mark (read this first)</summary>
       <ol>
         <li><b>Read the passage</b> (on the right; below on a phone). For this task the passage is the only truth.</li>
@@ -106,13 +114,17 @@ table{border-collapse:collapse;font-size:14px;width:100%}td{border-top:1px solid
       </ol>
       <p>You only select words in the <b>answer</b>. The passage and the question are only for reading; they cannot be marked.</p>
       <p>Example from these answers: the passage says “more than 95%”, the answer says “approximately 95%”. Select “approximately 95%” and press <b>Subtle conflict</b>.</p>
+      <p>The <b>worked examples</b> (button 1 at the top) show two answers already marked, with the reason for each mark and for some parts that are not marked.</p>
     </details>
     <h2 id="pos">Answer</h2>
     <p class="step">Question the model was asked</p>
     <p class="q" id="q"></p>
     <details id="hintBox"><summary>Show our short correct answer (optional help)</summary><p class="note" id="hint"></p><p class="note">This is only a help. The passage is what counts.</p></details>
-    <p class="step"><span class="anslabel">ANSWER</span> written by the model <small>· select here the words the passage does not support</small></p>
+    <p class="step"><span class="anslabel">ANSWER</span> written by the model <small id="ansHint">· select here the words the passage does not support</small></p>
     <div id="ans" tabindex="0"></div>
+    <div class="examples-only"><p class="step">Why each part is marked</p><ol class="reasons" id="exMarks"></ol>
+      <p class="step">Checked, but not marked</p><ul class="reasons" id="exKept"></ul></div>
+    <div class="marking-only">
     <div class="tools" id="tools"><p>To mark: select words in the answer box above with the mouse. To change or remove a mark: click on it.</p></div>
     <p class="status" id="state"></p>
     <div class="row">
@@ -120,14 +132,15 @@ table{border-collapse:collapse;font-size:14px;width:100%}td{border-top:1px solid
     </div>
     <label for="noteBox" class="note">Your note (optional): any doubt about this answer, to discuss with your colleague later</label>
     <textarea id="noteBox"></textarea>
+    </div>
     <p class="step">Move between answers</p>
     <div class="row">
       <button id="prev">← Previous answer</button>
       <button id="next">Next answer →</button>
-      <button id="nextOpen">Go to the next unfinished answer</button>
+      <button id="nextOpen" class="marking-only">Go to the next unfinished answer</button>
     </div>
     <div class="chips" id="chips" aria-label="Answers in this round"></div>
-    <div class="chiplegend"><span><i></i>not started</span><span><i class="s1"></i>has marks, not finished</span><span><i class="s2"></i>finished, no errors</span><span><i class="s3"></i>finished, with marks</span><span>dark outline: the answer on screen</span></div>
+    <div class="chiplegend marking-only"><span><i></i>not started</span><span><i class="s1"></i>has marks, not finished</span><span><i class="s2"></i>finished, no errors</span><span><i class="s3"></i>finished, with marks</span><span>dark outline: the answer on screen</span></div>
     <details>
       <summary>The four types in more detail</summary>
       <table>
@@ -153,12 +166,13 @@ const KEY = 'pilot-marks-v1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const TDESC = {EC: 'the passage clearly says something different', SC: 'close to the passage, but the meaning is changed', EB: 'a claim that is not in the passage at all', SB: 'a small added detail or reason not in the passage'};
-let D = null, view = 'practice', pos = 0, pending = null, selMark = -1, shownDoc = null, outside = '';
+let D = null, view = 'examples', pos = 0, pending = null, selMark = -1, shownDoc = null, outside = '';
 let S = {v: 1, answers: {}};
 let docRef = null, dirty = false, writing = false, timer = null, saveMode = 'local';
 try { const l = JSON.parse(localStorage.getItem(KEY) || 'null'); if (l && l.answers) S = l; } catch (e) {}
+try { const v = localStorage.getItem('pilot-view'); if (['examples', 'practice', 'all'].includes(v)) view = v; } catch (e) {}
 
-const list = () => view === 'practice' ? D.answers.filter(a => a.practice) : D.answers;
+const list = () => view === 'examples' ? D.examples : view === 'practice' ? D.answers.filter(a => a.practice) : D.answers;
 const cur = () => list()[pos];
 const st = m => S.answers[m] || (S.answers[m] = {spans: [], done: false, note: '', t: ''});
 const finished = m => !!(S.answers[m] && S.answers[m].done);
@@ -188,12 +202,17 @@ function showWarn(t) { $('warn').innerHTML = '<div class="warn"></div>'; $('warn
 
 function render() {
   const a = cur(); if (!a) return;
-  const q = D.questions[a.q], p = D.passages[q.doc], s = st(a.m);
+  const q = D.questions[a.q], p = D.passages[q.doc];
   const L = list();
-  $('pos').textContent = `Answer ${pos + 1} of ${L.length}` + (view === 'all' ? ` · question ${a.q}` : '');
+  document.body.classList.toggle('ex', view === 'examples');
+  $('pos').textContent = view === 'examples' ? `Worked example ${pos + 1} of ${L.length}` : `Answer ${pos + 1} of ${L.length}` + (view === 'all' ? ` · question ${a.q}` : '');
   $('q').textContent = q.question;
   $('hint').textContent = q.hint; $('hintBox').open = false;
   if (shownDoc !== q.doc) { $('ptitle').textContent = `Passage · ${p.topic}`; $('ptext').textContent = p.text; $('ptext').parentElement.scrollTop = 0; shownDoc = q.doc; }
+  $('prev').disabled = pos === 0; $('next').disabled = pos === L.length - 1;
+  if (view === 'examples') { renderExample(a); renderChips(); renderCount(); return; }
+  $('ansHint').textContent = '· select here the words the passage does not support';
+  const s = st(a.m);
   const spans = s.spans.slice().sort((x, y) => x[0] - y[0]);
   s.spans = spans;
   let html = '', at = 0;
@@ -212,6 +231,17 @@ function render() {
   $('prev').disabled = pos === 0; $('next').disabled = pos === L.length - 1;
   renderTools(); renderChips(); renderCount();
 }
+function renderExample(a) {
+  $('ansHint').textContent = '· marked by Claude, to read only';
+  const name = t => TYPES.find(x => x[0] === t)[1];
+  const parts = a.marks.map((m, i) => ({s: m[0], e: m[1], html: `<mark class="${m[2]}" title="${name(m[2])}">`, end: `</mark><sup>${i + 1}</sup>`}))
+    .concat(a.kept.map(k => ({s: k[0], e: k[1], html: '<span class="keep" title="Checked, not marked">', end: '</span>'}))).sort((x, y) => x.s - y.s);
+  let html = '', at = 0;
+  parts.forEach(x => { html += esc(a.text.slice(at, x.s)) + x.html + esc(a.text.slice(x.s, x.e)) + x.end; at = x.e; });
+  $('ans').innerHTML = html + esc(a.text.slice(at));
+  $('exMarks').innerHTML = a.marks.map(m => `<li><span class="tag ${m[2]}">${name(m[2])}</span> <q>${esc(a.text.slice(m[0], m[1]))}</q>: ${esc(m[3])}</li>`).join('');
+  $('exKept').innerHTML = a.kept.map(k => `<li><q>${esc(a.text.slice(k[0], k[1]))}</q>: ${esc(k[2])}</li>`).join('');
+}
 function renderTools() {
   const a = cur(), t = $('tools');
   const tb = (x, i, pressed) => `<button class="t-${x[0]}" data-t="${x[0]}"${pressed === undefined ? '' : ` aria-pressed="${pressed}"`}>${i + 1} · ${x[1]}<small>${TDESC[x[0]]}</small></button>`;
@@ -228,13 +258,13 @@ function renderTools() {
 }
 function renderChips() {
   $('chips').innerHTML = list().map((a, i) => {
-    const s = S.answers[a.m], k = !s ? 0 : s.done ? (s.spans.length ? 3 : 2) : (s.spans.length ? 1 : 0);
+    const s = view === 'examples' ? null : S.answers[a.m], k = !s ? 0 : s.done ? (s.spans.length ? 3 : 2) : (s.spans.length ? 1 : 0);
     return `<button class="s${k}${i === pos ? ' cur' : ''}" data-p="${i}" aria-label="Answer ${i + 1}">${i + 1}</button>`;
   }).join('');
 }
 function renderCount() {
-  const L = list(), n = L.filter(a => finished(a.m)).length, all = D.answers.filter(a => finished(a.m)).length;
-  $('count').textContent = `${n} of ${L.length} finished in this round · ${all} of ${D.answers.length} overall`;
+  const L = list(), n = view === 'examples' ? 0 : L.filter(a => finished(a.m)).length, all = D.answers.filter(a => finished(a.m)).length;
+  $('count').textContent = view === 'examples' ? `Worked examples: read only · ${all} of ${D.answers.length} answers finished overall` : `${n} of ${L.length} finished in this round · ${all} of ${D.answers.length} overall`;
   $('prog').style.width = (100 * n / L.length) + '%';
   renderExport();
 }
@@ -249,6 +279,7 @@ function renderExport() {
 
 function offsetIn(box, node, off) { const r = document.createRange(); r.selectNodeContents(box); r.setEnd(node, off); return r.toString().length; }
 function readSelection() {
+  if (!D || view === 'examples') return;
   const sel = window.getSelection(), box = $('ans');
   if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
   const r = sel.getRangeAt(0);
@@ -280,12 +311,17 @@ function applyType(t) {
 }
 function removeMark() { const a = cur(); if (selMark < 0) return; st(a.m).spans.splice(selMark, 1); st(a.m).done = false; selMark = -1; touch(a); render(); }
 function go(p, keepFlash) { const L = list(); if (p < 0 || p >= L.length) return; pos = p; pending = null; selMark = -1; outside = ''; if (!keepFlash) $('flash').textContent = ''; render(); window.scrollTo({top: 0}); }
-function setView(v) { view = v; pos = 0; outside = ''; $('flash').textContent = ''; $('vPractice').setAttribute('aria-pressed', v === 'practice'); $('vAll').setAttribute('aria-pressed', v === 'all'); pending = null; selMark = -1; render(); }
+function setView(v) {
+  view = v; pos = 0; outside = ''; $('flash').textContent = ''; pending = null; selMark = -1;
+  $('vEx').setAttribute('aria-pressed', v === 'examples'); $('vPractice').setAttribute('aria-pressed', v === 'practice'); $('vAll').setAttribute('aria-pressed', v === 'all');
+  try { localStorage.setItem('pilot-view', v); } catch (e) {}
+  render(); window.scrollTo({top: 0});
+}
 
 $('ans').addEventListener('mouseup', () => setTimeout(readSelection, 0));
 $('ans').addEventListener('touchend', () => setTimeout(readSelection, 250));
 document.addEventListener('selectionchange', () => { clearTimeout(window.__selT); window.__selT = setTimeout(readSelection, 400); });
-$('ans').addEventListener('click', e => { const m = e.target.closest('mark'); if (m && window.getSelection().isCollapsed) { selMark = +m.dataset.i; pending = null; render(); } });
+$('ans').addEventListener('click', e => { const m = e.target.closest('mark'); if (view !== 'examples' && m && window.getSelection().isCollapsed) { selMark = +m.dataset.i; pending = null; render(); } });
 $('tools').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const t = b.dataset.t;
@@ -296,22 +332,24 @@ $('tools').addEventListener('click', e => {
 $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.p); });
 $('prev').onclick = () => go(pos - 1);
 $('next').onclick = () => go(pos + 1);
-$('nextOpen').onclick = () => { const L = list(); for (let k = 1; k <= L.length; k++) { const i = (pos + k) % L.length; if (!finished(L[i].m)) return go(i); } };
+$('nextOpen').onclick = () => { if (view === 'examples') return go(pos + 1); const L = list(); for (let k = 1; k <= L.length; k++) { const i = (pos + k) % L.length; if (!finished(L[i].m)) return go(i); } };
 $('finish').onclick = () => {
+  if (view === 'examples') return;
   const a = cur(), s = st(a.m); if (s.done) return;
   s.done = true; pending = null; selMark = -1; touch(a);
   const L = list(), n = s.spans.length, what = n ? `${n} mark${n > 1 ? 's' : ''}` : 'no errors';
   if (pos < L.length - 1) { $('flash').textContent = `✓ Answer ${pos + 1} is saved as finished (${what}). You are now on answer ${pos + 2}.`; go(pos + 1, true); }
   else { const open = L.filter(x => !finished(x.m)).length; $('flash').textContent = `✓ Answer ${pos + 1} is saved as finished (${what}). ` + (open ? `This was the last answer; ${open} still not finished: use “Go to the next unfinished answer”.` : 'Every answer in this round is finished.'); render(); }
 };
-$('noteBox').addEventListener('change', () => { const a = cur(); st(a.m).note = $('noteBox').value; touch(a); renderExport(); });
+$('noteBox').addEventListener('change', () => { if (view === 'examples') return; const a = cur(); st(a.m).note = $('noteBox').value; touch(a); renderExport(); });
 try { if (localStorage.getItem('pilot-how-closed') === '1') $('howBox').open = false; } catch (e) {}
 $('howBox').addEventListener('toggle', () => { try { localStorage.setItem('pilot-how-closed', $('howBox').open ? '0' : '1'); } catch (e) {} });
+$('vEx').onclick = () => setView('examples');
 $('vPractice').onclick = () => setView('practice');
 $('vAll').onclick = () => setView('all');
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'TEXTAREA' || !D) return;
-  if ((pending || selMark >= 0) && /^[1-4]$/.test(e.key)) { applyType(TYPES[+e.key - 1][0]); e.preventDefault(); }
+  if (view !== 'examples' && (pending || selMark >= 0) && /^[1-4]$/.test(e.key)) { applyType(TYPES[+e.key - 1][0]); e.preventDefault(); }
   else if ((e.key === 'Delete' || e.key === 'Backspace') && selMark >= 0) { removeMark(); e.preventDefault(); }
   else if (e.key === 'Escape') { pending = null; selMark = -1; outside = ''; render(); }
   else if (e.key === 'ArrowRight' && !pending) go(pos + 1);
@@ -362,7 +400,13 @@ async function connect() {
   } catch (e) { clearTimeout(slow); saveMode = 'local'; setSave('Saved in this browser only'); }
 }
 
-fetch('data.json').then(r => r.json()).then(d => { D = d; $('vAll').textContent = `Full round (all ${D.answers.length} answers)`; render(); connect(); })
+fetch('data.json').then(r => r.json()).then(d => {
+  D = d;
+  $('vEx').textContent = `1 · Worked examples (${D.examples.length})`;
+  $('vPractice').textContent = `2 · Practice round (${D.answers.filter(a => a.practice).length} answers)`;
+  $('vAll').textContent = `3 · Actual round (all ${D.answers.length} answers)`;
+  setView(view); connect();
+})
   .catch(() => { $('q').textContent = 'The answers could not be loaded. Reload the page.'; });
 }
 </script>

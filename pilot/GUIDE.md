@@ -1,7 +1,7 @@
 # Marking guide for the pilot answers (steps 18-19)
 
 You mark, word by word, the parts of each answer that **the passage does not support**. The passage is the only
-source of truth: what you know about computer security or health does not count. Your marks become the answer key
+source of truth: what you know about computer security, databases or health does not count. Your marks become the answer key
 that every checker (ours and the published ones) is scored against in step 20.
 
 Both annotators mark **alone**. Do not look at each other's marks and do not discuss single answers until both have
@@ -10,7 +10,7 @@ finished a round.
 ## What you see
 
 For each answer: the question, the passage (the "document" the answering model was given) and the answer. Answers
-are grouped by question, so you read a passage once and then mark up to four answers about it. The models that wrote
+are grouped by question, so you read a passage once and then mark up to two answers about it. The models that wrote
 the answers are not shown. Answers that are only "Unable to answer based on given passages." are left out: they make
 no claim.
 
@@ -80,9 +80,16 @@ you mark.
 
 ## Rounds
 
-1. **Practice round (10 answers).** Both mark the same 10 answers. Claude computes how far you agree; you then
-   discuss the differences and this guide is corrected where it was unclear.
-2. **Full round (179 answers, about 1.5 days each).** Both mark every answer alone (the practice answers again,
-   with the corrected guide). Claude computes word-level agreement (Cohen's kappa) and span F1 between you. If
-   kappa is below 0.6, you discuss the disagreements and revise.
-3. **Final marks.** You agree one marking per answer. These are the answer key for step 20.
+The page has three parts, in this order (buttons 1, 2 and 3 at the top).
+
+1. **Worked examples (2 answers, to read).** Two answers to example database questions, marked by Claude. Each mark
+   has its reason, and some parts that look doubtful but are **not** marked have their reason too. Between them the
+   two answers show all four types. They are not part of your marking and are never scored.
+2. **Practice round (12 answers).** Both mark the same 12 answers: the 10 of 28 November (marks already made stay)
+   and 2 database answers. Claude computes how far you agree; you then discuss the differences and this guide is
+   corrected where it was unclear.
+3. **Actual round (201 answers, about 1.6 days each).** Both mark every answer alone, the practice answers again,
+   with the corrected guide. These are at most 2 answers per question, chosen by a fixed rule (EVALUATION.md, 1
+   December 2026); the other answers are not marked. Claude computes word-level agreement (Cohen's kappa) and span F1
+   between you. If kappa is below 0.6, you discuss the disagreements and revise.
+4. **Final marks.** You agree one marking per answer. These are the answer key for step 20.
